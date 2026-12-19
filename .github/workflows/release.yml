@@ -1,0 +1,69 @@
+name: Release
+
+# Build paket .deb dan unggah ke GitHub Release setiap tag versi
+# (mis. v0.1.3) di-push. Workflow ini belum teruji di GitHub sampai
+# tag pertama benar-benar di-push.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build .deb (Ubuntu 22.04)
+    # Ubuntu 22.04 dipilih supaya .deb hasil build (glibc lebih tua)
+    # tetap bisa dipasang di Linux Mint 22.x / Ubuntu 24.04 / Debian.
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependensi sistem Tauri v2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl wget file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: ./src-tauri -> target
+
+      - name: Install dependensi frontend (Tauri CLI)
+        run: npm ci
+
+      - name: Build dan unggah .deb ke GitHub Release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "MyDevice Linux ${{ github.ref_name }}"
+          releaseBody: |
+            Paket .deb MyDevice Linux untuk Linux Mint / Ubuntu / Debian (amd64).
+
+            Pasang dengan: `sudo apt install ./MyDevice\ Linux_*_amd64.deb`
+
+            100% lokal, tanpa telemetri, tanpa sudo untuk fitur aplikasinya.
+            Halaman unduhan: https://kreasiapps.github.io/MyDeviceLinux/
+          releaseDraft: false
+          prerelease: false
+          args: --bundles deb
