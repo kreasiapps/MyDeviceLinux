@@ -1,0 +1,5 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+# Ikon biner tidak ikut ke repo; build.rs men-generate-nya bila belum ada.
+src-tauri/icons/icon.png

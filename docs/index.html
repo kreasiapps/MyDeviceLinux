@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyDevice Linux — Monitor Sistem, Pembersih Aman &amp; Audit Keamanan Lokal</title>
+<meta name="description" content="MyDevice Linux: monitor CPU/RAM/disk/jaringan real-time, pembersih cache yang aman, pencari file besar & duplikat, dan audit keamanan lokal untuk Linux Mint, Ubuntu, dan Debian. 100% lokal, tanpa telemetri, tanpa sudo.">
+<style>
+  :root{--bg:#0b1220;--bg2:#0e1729;--card:#111c30;--card2:#0d1626;--border:#1e2c47;
+        --text:#e6eef8;--muted:#93a5bd;--accent:#2dd4bf;--accent-dark:#06231f;--amber:#fbbf24}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(1100px 520px at 75% -10%,#12314a 0,var(--bg) 55%);color:var(--text);
+       font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Cantarell,sans-serif;line-height:1.55}
+  a{color:var(--accent)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{display:flex;align-items:center;gap:14px;padding:22px 0}
+  .logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(180deg,#104060,#0d2a43);
+        display:grid;place-items:center;border:1px solid var(--border);flex:0 0 auto}
+  .brand{font-size:20px;font-weight:700}.brand span{color:var(--accent)}
+  .brand-sub{color:var(--muted);font-size:13px}.spacer{flex:1}
+  .lang-switch{display:flex;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+  .lang-switch button{background:transparent;border:0;color:var(--muted);padding:6px 14px;
+                      font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .lang-switch button.active{background:var(--accent);color:var(--accent-dark)}
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:34px 0 54px}
+  .badge{display:inline-block;border:1px solid var(--border);background:var(--card2);color:var(--muted);
+         border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:16px}
+  .badge b{color:var(--accent)}
+  h1{font-size:clamp(32px,5vw,50px);line-height:1.12;margin:0 0 16px}
+  .lead{color:var(--muted);font-size:18px;margin:0 0 26px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .btn{display:inline-block;text-decoration:none;font-weight:700;border-radius:12px;padding:13px 22px;
+       border:1px solid var(--border);color:var(--text);background:var(--card)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-dark)}
+  .btn:hover{filter:brightness(1.08)}
+  .cta-note{color:var(--muted);font-size:14px}
+  .stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:26px}
+  .stat b{display:block;font-size:22px}.stat span{color:var(--muted);font-size:13px}
+  /* Pratinjau UI buatan CSS (bukan tangkapan layar) */
+  .preview{background:var(--bg2);border:1px solid var(--border);border-radius:18px;overflow:hidden;
+           box-shadow:0 24px 60px rgba(0,0,0,.45);font-size:13px}
+  .preview-bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--border);color:var(--muted)}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .preview-body{display:grid;grid-template-columns:150px 1fr;min-height:330px}
+  .pv-side{border-right:1px solid var(--border);padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+  .pv-brand{font-weight:700;margin-bottom:10px;padding:0 6px}.pv-brand span{color:var(--accent)}
+  .pv-nav{padding:7px 9px;border-radius:8px;color:var(--muted)}
+  .pv-nav.active{background:rgba(45,212,191,.14);color:var(--text)}
+  .pv-main{padding:16px}.pv-title{font-size:19px;font-weight:700}
+  .pv-sub{color:var(--muted);margin-bottom:14px}
+  .pv-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .pv-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px}
+  .pv-card .label{color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+  .pv-card .value{font-size:30px;font-weight:800;line-height:1.15}
+  .pv-card .value small{font-size:15px;color:var(--muted)}
+  .pv-bar{height:7px;border-radius:99px;background:#1a2947;margin-top:9px;overflow:hidden}
+  .pv-fill{height:100%;border-radius:99px;background:var(--accent)}
+  .pv-fill.amber{background:var(--amber)}
+  .pv-rows{margin-top:12px;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:6px 13px}
+  .pv-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #16233c;color:var(--muted)}
+  .pv-row:last-child{border-bottom:0}.pv-row b{color:var(--text);font-weight:600}
+  .score{display:inline-grid;place-items:center;width:44px;height:36px;border-radius:10px;
+         background:rgba(251,191,36,.16);color:var(--amber);font-weight:800;font-size:18px}
+  section{padding:38px 0}
+  h2{font-size:28px;margin:0 0 8px}
+  .section-lead{color:var(--muted);margin:0 0 24px;max-width:720px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .feature{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+  .feature .ico{font-size:24px;margin-bottom:10px}
+  .feature h3{margin:0 0 8px;font-size:17px}
+  .feature p{margin:0;color:var(--muted);font-size:15px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px}
+  .panel h3{margin-top:0}.panel p,.panel li{color:var(--muted)}
+  pre{background:#08101e;border:1px solid var(--border);border-radius:12px;padding:16px;overflow-x:auto;font-size:14px;line-height:1.6}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .note{border-left:3px solid var(--accent);padding:4px 0 4px 14px;color:var(--muted)}
+  footer{border-top:1px solid var(--border);padding:26px 0 40px;color:var(--muted);font-size:14px;
+         display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+  @media (max-width:860px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}.preview-body{grid-template-columns:1fr}.pv-side{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="30" height="30"><path d="M8 32a17 17 0 1 1 32 0" fill="none" stroke="#2dd4bf" stroke-width="5" stroke-linecap="round"/><line x1="24" y1="30" x2="33" y2="18" stroke="#f0f9ff" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="30" r="3.5" fill="#f0f9ff"/></svg>
+    </div>
+    <div>
+      <div class="brand">MyDevice <span>Linux</span></div>
+      <div class="brand-sub" data-id="100% lokal · tanpa telemetri" data-en="100% local · no telemetry">100% lokal · tanpa telemetri</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" id="lang-id" class="active">ID</button>
+      <button type="button" id="lang-en">EN</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div>
+      <span class="badge"><b>v0.1.3</b> · Linux Mint / Ubuntu / Debian · amd64 · .deb</span>
+      <h1 data-id="Monitor sistem, pembersih aman &amp; audit keamanan Linux dalam satu aplikasi ringan."
+          data-en="System monitor, safe cleaner &amp; security audit for Linux in one lightweight app.">Monitor sistem, pembersih aman &amp; audit keamanan Linux dalam satu aplikasi ringan.</h1>
+      <p class="lead"
+         data-id="Pantau CPU, RAM, disk, jaringan, baterai, dan suhu secara real-time; bersihkan cache dengan aman; temukan file besar dan duplikat; lalu audit keamanan perangkatmu — semuanya lokal, tanpa akun, tanpa telemetri, dan tanpa sudo."
+         data-en="Watch CPU, RAM, disk, network, battery, and temperature in real time; clean caches safely; find large and duplicate files; then audit your device's security — all locally, with no account, no telemetry, and no sudo.">Pantau CPU, RAM, disk, jaringan, baterai, dan suhu secara real-time; bersihkan cache dengan aman; temukan file besar dan duplikat; lalu audit keamanan perangkatmu — semuanya lokal, tanpa akun, tanpa telemetri, dan tanpa sudo.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/kreasiapps/mydevice-linux/releases"
+           data-id="Unduh .deb dari GitHub Releases" data-en="Download the .deb from GitHub Releases">Unduh .deb dari GitHub Releases</a>
+        <a class="btn" href="https://github.com/kreasiapps/mydevice-linux"
+           data-id="Kode sumber" data-en="Source code">Kode sumber</a>
+      </div>
+      <div class="cta-note"
+           data-id="Gratis dan open source (MIT). Tombol unduh membuka halaman Releases — ambil berkas MyDevice Linux_*_amd64.deb dari rilis terbaru."
+           data-en="Free and open source (MIT). The download button opens the Releases page — grab the MyDevice Linux_*_amd64.deb file from the latest release.">Gratis dan open source (MIT). Tombol unduh membuka halaman Releases — ambil berkas MyDevice Linux_*_amd64.deb dari rilis terbaru.</div>
+      <div class="stats">
+        <div class="stat"><b>±1%</b><span data-id="CPU idle terukur di Mint" data-en="measured idle CPU on Mint">CPU idle terukur di Mint</span></div>
+        <div class="stat"><b>0</b><span data-id="telemetri &amp; iklan" data-en="telemetry &amp; ads">telemetri &amp; iklan</span></div>
+        <div class="stat"><b>ID/EN</b><span data-id="bahasa antarmuka" data-en="interface languages">bahasa antarmuka</span></div>
+      </div>
+    </div>
+
+    <div class="preview" aria-label="Pratinjau antarmuka MyDevice Linux">
+      <div class="preview-bar">
+        <span class="dot" style="background:#f87171"></span>
+        <span class="dot" style="background:#fbbf24"></span>
+        <span class="dot" style="background:#34d399"></span>
+        <span style="margin-left:6px">MyDevice Linux</span>
+      </div>
+      <div class="preview-body">
+        <div class="pv-side">
+          <div class="pv-brand">MyDevice <span>Linux</span></div>
+          <div class="pv-nav active" data-id="◎ Ringkasan" data-en="◎ Overview">◎ Ringkasan</div>
+          <div class="pv-nav" data-id="☰ Proses" data-en="☰ Processes">☰ Proses</div>
+          <div class="pv-nav" data-id="▦ Penyimpanan &amp; Bersih" data-en="▦ Storage &amp; Clean">▦ Penyimpanan &amp; Bersih</div>
+          <div class="pv-nav" data-id="⛨ Keamanan" data-en="⛨ Security">⛨ Keamanan</div>
+          <div class="pv-nav" data-id="⚙ Alat Sistem" data-en="⚙ System Tools">⚙ Alat Sistem</div>
+        </div>
+        <div class="pv-main">
+          <div class="pv-title" data-id="Ringkasan" data-en="Overview">Ringkasan</div>
+          <div class="pv-sub">Linux Mint 22.3 · uptime 3 <span data-id="hari" data-en="days">hari</span> 12 <span data-id="jam" data-en="hours">jam</span></div>
+          <div class="pv-cards">
+            <div class="pv-card">
+              <div class="label">CPU · 48°C</div>
+              <div class="value">13<small>%</small></div>
+              <svg viewBox="0 0 200 36" width="100%" height="36" aria-hidden="true">
+                <polyline points="0,28 25,24 50,27 75,18 100,23 125,15 150,21 175,19 200,22"
+                          fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="pv-card">
+              <div class="label" data-id="Memori · Swap 2 GiB" data-en="Memory · Swap 2 GiB">Memori · Swap 2 GiB</div>
+              <div class="value">39<small>%</small></div>
+              <div class="pv-bar"><div class="pv-fill" style="width:39%"></div></div>
+              <div class="pv-bar"><div class="pv-fill amber" style="width:78%"></div></div>
+            </div>
+          </div>
+          <div class="pv-rows">
+            <div class="pv-row"><span>firefox-bin</span><b>19,4%</b></div>
+            <div class="pv-row"><span>cinnamon</span><b>13,0%</b></div>
+            <div class="pv-row"><span>mydevice-linux</span><b>1,0%</b></div>
+            <div class="pv-row"><span data-id="Skor keamanan" data-en="Security score">Skor keamanan</span><span class="score">69</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h2 data-id="Fitur utama" data-en="Main features">Fitur utama</h2>
+    <p class="section-lead"
+       data-id="Dibangun dengan Tauri v2 + Rust dan frontend vanilla — tanpa Electron, tanpa layanan latar belakang, tanpa koneksi jaringan."
+       data-en="Built with Tauri v2 + Rust and a vanilla frontend — no Electron, no background services, no network connection.">Dibangun dengan Tauri v2 + Rust dan frontend vanilla — tanpa Electron, tanpa layanan latar belakang, tanpa koneksi jaringan.</p>
+    <div class="grid">
+      <div class="feature"><div class="ico">◎</div>
+        <h3 data-id="Monitor real-time" data-en="Real-time monitor">Monitor real-time</h3>
+        <p data-id="CPU total + per-core, suhu, RAM/swap, partisi, jaringan dan I/O disk per detik, baterai, proses teratas, dan skor keamanan. Refresh berhenti saat jendela tersembunyi di tray."
+           data-en="Total + per-core CPU, temperature, RAM/swap, partitions, network and disk I/O per second, battery, top processes, and the security score. Refresh pauses while hidden in the tray.">CPU total + per-core, suhu, RAM/swap, partisi, jaringan dan I/O disk per detik, baterai, proses teratas, dan skor keamanan. Refresh berhenti saat jendela tersembunyi di tray.</p></div>
+      <div class="feature"><div class="ico">☰</div>
+        <h3 data-id="Proses" data-en="Processes">Proses</h3>
+        <p data-id="Daftar proses dengan CPU% dan RAM, pencarian dan sortir, nama proses utuh (tidak terpotong 15 karakter), dan tombol Hentikan yang hanya bekerja untuk proses milikmu sendiri."
+           data-en="Process list with CPU% and RAM, search and sorting, full process names (not truncated to 15 characters), and a Stop button that only works for your own processes.">Daftar proses dengan CPU% dan RAM, pencarian dan sortir, nama proses utuh (tidak terpotong 15 karakter), dan tombol Hentikan yang hanya bekerja untuk proses milikmu sendiri.</p></div>
+      <div class="feature"><div class="ico">▦</div>
+        <h3 data-id="Pembersih aman" data-en="Safe cleaner">Pembersih aman</h3>
+        <p data-id="Hanya kategori cache/sampah dari daftar tetap di backend (Sampah, thumbnail, npm, pip, Cargo, Flatpak, dan lainnya), selalu dengan konfirmasi. Tanpa sudo, symlink tidak diikuti."
+           data-en="Only cache/trash categories from a fixed backend list (Trash, thumbnails, npm, pip, Cargo, Flatpak, and more), always with confirmation. No sudo, symlinks are not followed.">Hanya kategori cache/sampah dari daftar tetap di backend (Sampah, thumbnail, npm, pip, Cargo, Flatpak, dan lainnya), selalu dengan konfirmasi. Tanpa sudo, symlink tidak diikuti.</p></div>
+      <div class="feature"><div class="ico">⛨</div>
+        <h3 data-id="Audit keamanan lokal" data-en="Local security audit">Audit keamanan lokal</h3>
+        <p data-id="Firewall, SSH, port listening, unit gagal, aplikasi startup, izin home, enkripsi LUKS, pembaruan, dan Secure Boot. Yang tidak terbaca tanpa sudo dilaporkan apa adanya — tidak dikarang."
+           data-en="Firewall, SSH, listening ports, failed units, startup apps, home permissions, LUKS encryption, updates, and Secure Boot. Anything unreadable without sudo is reported as-is — never guessed.">Firewall, SSH, port listening, unit gagal, aplikasi startup, izin home, enkripsi LUKS, pembaruan, dan Secure Boot. Yang tidak terbaca tanpa sudo dilaporkan apa adanya — tidak dikarang.</p></div>
+      <div class="feature"><div class="ico">⚙</div>
+        <h3 data-id="Alat sistem, tray &amp; autostart" data-en="System tools, tray &amp; autostart">Alat sistem, tray &amp; autostart</h3>
+        <p data-id="Profil daya, flush cache DNS, ekspor laporan HTML/JSON, ikon tray (klik untuk tampil/sembunyi), dan toggle jalankan saat login mulai tersembunyi di tray."
+           data-en="Power profile, DNS cache flush, HTML/JSON report export, a tray icon (click to show/hide), and a run-at-login toggle that starts hidden in the tray.">Profil daya, flush cache DNS, ekspor laporan HTML/JSON, ikon tray (klik untuk tampil/sembunyi), dan toggle jalankan saat login mulai tersembunyi di tray.</p></div>
+      <div class="feature"><div class="ico">⌘</div>
+        <h3 data-id="Ringan &amp; dua bahasa" data-en="Lightweight &amp; bilingual">Ringan &amp; dua bahasa</h3>
+        <p data-id="Palet perintah Ctrl+K, tema gelap/terang, lima warna aksen, antarmuka Bahasa Indonesia dan Inggris. Idle terukur sekitar 1% CPU satu core di Linux Mint."
+           data-en="Ctrl+K command palette, dark/light themes, five accent colors, Indonesian and English interface. Measured idle around 1% of one CPU core on Linux Mint.">Palet perintah Ctrl+K, tema gelap/terang, lima warna aksen, antarmuka Bahasa Indonesia dan Inggris. Idle terukur sekitar 1% CPU satu core di Linux Mint.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-id="Pasang dalam semenit" data-en="Install in a minute">Pasang dalam semenit</h2>
+    <p class="section-lead"
+       data-id="Syarat: Linux Mint 22.x, Ubuntu 22.04+, atau Debian dengan WebKitGTK 4.1 (terpasang otomatis sebagai dependensi .deb), arsitektur amd64."
+       data-en="Requirements: Linux Mint 22.x, Ubuntu 22.04+, or Debian with WebKitGTK 4.1 (installed automatically as a .deb dependency), amd64 architecture.">Syarat: Linux Mint 22.x, Ubuntu 22.04+, atau Debian dengan WebKitGTK 4.1 (terpasang otomatis sebagai dependensi .deb), arsitektur amd64.</p>
+    <div class="two">
+      <div class="panel">
+        <h3 data-id="1 · Dari paket .deb" data-en="1 · From the .deb package">1 · Dari paket .deb</h3>
+        <p data-id="Unduh berkas .deb dari halaman Releases, lalu pasang dari terminal:"
+           data-en="Download the .deb file from the Releases page, then install it from a terminal:">Unduh berkas .deb dari halaman Releases, lalu pasang dari terminal:</p>
+        <pre><code>sudo apt install ~/Downloads/MyDevice\ Linux_*_amd64.deb
+mydevice-linux</code></pre>
+        <p data-id="Atau buka dari menu aplikasi: MyDevice Linux. Tombol tutup (X) menyembunyikannya ke tray; keluar lewat menu tray."
+           data-en="Or open it from the app menu: MyDevice Linux. The close button (X) hides it to the tray; quit from the tray menu.">Atau buka dari menu aplikasi: MyDevice Linux. Tombol tutup (X) menyembunyikannya ke tray; keluar lewat menu tray.</p>
+      </div>
+      <div class="panel">
+        <h3 data-id="2 · Build dari sumber" data-en="2 · Build from source">2 · Build dari sumber</h3>
+        <p data-id="Butuh Rust, Node.js, dan dependensi sistem Tauri v2 (daftar lengkapnya ada di README repo):"
+           data-en="Needs Rust, Node.js, and the Tauri v2 system dependencies (the full list is in the repo README):">Butuh Rust, Node.js, dan dependensi sistem Tauri v2 (daftar lengkapnya ada di README repo):</p>
+        <pre><code>git clone https://github.com/kreasiapps/mydevice-linux.git
+cd mydevice-linux
+npm install
+npm run tauri build</code></pre>
+        <p data-id="Hasil .deb ada di src-tauri/target/release/bundle/deb/."
+           data-en="The .deb lands in src-tauri/target/release/bundle/deb/.">Hasil .deb ada di src-tauri/target/release/bundle/deb/.</p>
+      </div>
+    </div>
+    <p class="note" style="margin-top:22px"
+       data-id="Catatan jujur: utilisasi GPU tidak ditampilkan (tidak ada cara aman membacanya di Linux tanpa alat vendor — hanya nama GPU), status firewall UFW sering “tidak diketahui” karena butuh root, dan analisis disk hanya memindai folder home. Duplikat hanya ditampilkan, tidak pernah dihapus otomatis."
+       data-en="Honest notes: GPU utilization is not shown (there is no safe way to read it on Linux without vendor tools — only the GPU name), UFW firewall status is often “unknown” because it needs root, and the disk analyzer only scans your home folder. Duplicates are only shown, never auto-deleted.">Catatan jujur: utilisasi GPU tidak ditampilkan (tidak ada cara aman membacanya di Linux tanpa alat vendor — hanya nama GPU), status firewall UFW sering “tidak diketahui” karena butuh root, dan analisis disk hanya memindai folder home. Duplikat hanya ditampilkan, tidak pernah dihapus otomatis.</p>
+  </section>
+
+  <footer>
+    <span>MyDevice Linux v0.1.3 · MIT License · kreasiapps</span>
+    <span class="spacer"></span>
+    <a href="https://github.com/kreasiapps/mydevice-linux/releases">GitHub Releases</a>
+    <a href="https://github.com/kreasiapps/mydevice-linux" data-id="Kode sumber" data-en="Source code">Kode sumber</a>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var buttons = { id: document.getElementById("lang-id"), en: document.getElementById("lang-en") };
+    function setLang(lang) {
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-id]").forEach(function (el) {
+        var text = el.getAttribute("data-" + lang);
+        if (text) el.innerHTML = text;
+      });
+      buttons.id.classList.toggle("active", lang === "id");
+      buttons.en.classList.toggle("active", lang === "en");
+      try { localStorage.setItem("mydevice-linux-lang", lang); } catch (e) {}
+    }
+    buttons.id.addEventListener("click", function () { setLang("id"); });
+    buttons.en.addEventListener("click", function () { setLang("en"); });
+    var saved = null;
+    try { saved = localStorage.getItem("mydevice-linux-lang"); } catch (e) {}
+    if (saved === "en") setLang("en");
+  })();
+</script>
+</body>
+</html>

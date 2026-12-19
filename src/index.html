@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" data-accent="teal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyDevice Linux</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="30" height="30"><path d="M8 32a17 17 0 1 1 32 0" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/><line x1="24" y1="30" x2="33" y2="18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="30" r="3.5" fill="currentColor"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">MyDevice <span>Linux</span></div>
+        <div class="brand-sub" data-i18n="brandSub">100% lokal · tanpa telemetri</div>
+      </div>
+    </div>
+
+    <button id="palette-open" class="palette-btn" type="button">
+      <span data-i18n="searchHint">Cari perintah…</span>
+      <kbd>Ctrl K</kbd>
+    </button>
+
+    <nav id="nav">
+      <button type="button" data-page="overview" class="active"><span class="nav-ico">◎</span><span data-i18n="navOverview">Ringkasan</span></button>
+      <button type="button" data-page="processes"><span class="nav-ico">☰</span><span data-i18n="navProcesses">Proses</span></button>
+      <button type="button" data-page="storage"><span class="nav-ico">▦</span><span data-i18n="navStorage">Penyimpanan &amp; Bersih</span></button>
+      <button type="button" data-page="security"><span class="nav-ico">⛨</span><span data-i18n="navSecurity">Keamanan</span></button>
+      <button type="button" data-page="tools"><span class="nav-ico">⚙</span><span data-i18n="navTools">Alat Sistem</span></button>
+      <button type="button" data-page="help"><span class="nav-ico">?</span><span data-i18n="navHelp">Bantuan &amp; Panduan</span></button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="foot-row">
+        <span data-i18n="theme">Tema</span>
+        <button id="theme-toggle" type="button" class="chip-btn">☾ <span data-i18n="dark">Gelap</span></button>
+      </div>
+      <div class="foot-row">
+        <span data-i18n="accent">Aksen</span>
+        <span class="accents">
+          <button type="button" class="accent-dot" data-accent="teal" style="--dot:#2dd4bf" data-i18n-aria="accentTeal" aria-label="Teal"></button>
+          <button type="button" class="accent-dot" data-accent="blue" style="--dot:#38bdf8" data-i18n-aria="accentBlue" aria-label="Biru"></button>
+          <button type="button" class="accent-dot" data-accent="violet" style="--dot:#a78bfa" data-i18n-aria="accentViolet" aria-label="Ungu"></button>
+          <button type="button" class="accent-dot" data-accent="amber" style="--dot:#fbbf24" data-i18n-aria="accentAmber" aria-label="Kuning"></button>
+          <button type="button" class="accent-dot" data-accent="rose" style="--dot:#fb7185" data-i18n-aria="accentRose" aria-label="Merah muda"></button>
+        </span>
+      </div>
+      <div class="foot-row">
+        <span data-i18n="language">Bahasa</span>
+        <span class="lang-switch">
+          <button type="button" data-lang="id" class="active">ID</button>
+          <button type="button" data-lang="en">EN</button>
+        </span>
+      </div>
+      <div class="version">v0.1.3</div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <div>
+        <h1 id="page-title">Ringkasan</h1>
+        <div id="page-subtitle" class="muted">—</div>
+      </div>
+      <div class="topbar-right">
+        <span id="live-dot" class="live-dot" title="Live"></span>
+        <span id="clock" class="muted"></span>
+      </div>
+    </header>
+
+    <div id="preview-banner" class="banner hidden" data-i18n="previewBanner">
+      Mode pratinjau browser: data contoh, bukan data perangkat ini. Jalankan aplikasi Tauri untuk data nyata.
+    </div>
+    <div id="error-banner" class="banner error hidden"></div>
+
+    <section id="page-overview" class="page active">
+      <div class="grid cards-4">
+        <div class="card metric">
+          <div class="metric-head"><span data-i18n="cpu">CPU</span><span id="ov-cpu-temp" class="muted"></span></div>
+          <div class="metric-big"><span id="ov-cpu">–</span><small>%</small></div>
+          <canvas id="spark-cpu" class="spark" width="260" height="44"></canvas>
+          <div id="ov-cpu-model" class="metric-sub muted">—</div>
+          <div id="ov-cpu-cores" class="cores"></div>
+        </div>
+        <div class="card metric">
+          <div class="metric-head"><span data-i18n="memory">Memori</span><span id="ov-swap" class="muted"></span></div>
+          <div class="metric-big"><span id="ov-mem">–</span><small>%</small></div>
+          <canvas id="spark-mem" class="spark" width="260" height="44"></canvas>
+          <div id="ov-mem-detail" class="metric-sub muted">—</div>
+          <div class="bar"><div id="ov-mem-bar" class="bar-fill"></div></div>
+        </div>
+        <div class="card metric">
+          <div class="metric-head"><span>GPU</span></div>
+          <div class="metric-big small" id="ov-gpu">—</div>
+          <div class="metric-sub muted" data-i18n="gpuNote">Utilisasi GPU tidak terbaca aman di Linux tanpa alat vendor; ditampilkan apa adanya.</div>
+        </div>
+        <div class="card metric">
+          <div class="metric-head"><span data-i18n="netDiskIo">Jaringan &amp; I/O Disk</span></div>
+          <div class="io-rows">
+            <div><span class="muted">↓ <span data-i18n="download">Unduh</span></span><strong id="ov-net-rx">–</strong></div>
+            <div><span class="muted">↑ <span data-i18n="upload">Unggah</span></span><strong id="ov-net-tx">–</strong></div>
+            <div><span class="muted">Disk <span data-i18n="read">baca</span></span><strong id="ov-disk-r">–</strong></div>
+            <div><span class="muted">Disk <span data-i18n="write">tulis</span></span><strong id="ov-disk-w">–</strong></div>
+          </div>
+          <canvas id="spark-net" class="spark" width="260" height="36"></canvas>
+          <div id="ov-net-ifaces" class="metric-sub muted"></div>
+        </div>
+      </div>
+
+      <div class="grid cards-3">
+        <div class="card">
+          <div class="card-title" data-i18n="system">Sistem</div>
+          <dl class="kv" id="ov-system"></dl>
+        </div>
+        <div class="card">
+          <div class="card-title"><span data-i18n="topApps">Aplikasi teratas</span> <span class="muted" id="ov-proc-count"></span></div>
+          <table class="table compact"><thead><tr>
+            <th data-i18n="process">Proses</th><th class="num">CPU %</th><th class="num">RAM</th>
+          </tr></thead><tbody id="ov-top"></tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-title" data-i18n="storageHealth">Penyimpanan &amp; keamanan</div>
+          <div id="ov-partitions"></div>
+          <div class="score-row">
+            <div>
+              <div class="muted" data-i18n="securityScore">Skor keamanan</div>
+              <div id="ov-score-note" class="muted small"></div>
+            </div>
+            <div id="ov-score" class="score-badge">–</div>
+          </div>
+          <button type="button" class="btn ghost" data-goto="security" data-i18n="viewAudit">Lihat audit</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-processes" class="page">
+      <div class="toolbar">
+        <input id="proc-search" type="search" data-i18n-placeholder="procSearchPlaceholder" placeholder="Cari nama / PID / pengguna…">
+        <label class="check"><input type="checkbox" id="proc-mine"> <span data-i18n="onlyMine">Hanya milikku</span></label>
+        <label class="check"><input type="checkbox" id="proc-show100"> <span data-i18n="show100">Tampilkan 100</span></label>
+        <span id="proc-count" class="muted"></span>
+      </div>
+      <div class="card flush">
+        <table class="table" id="proc-table">
+          <thead><tr>
+            <th class="sortable" data-sort="pid">PID</th>
+            <th class="sortable" data-sort="name" data-i18n="process">Proses</th>
+            <th class="sortable" data-sort="user" data-i18n="user">Pengguna</th>
+            <th class="sortable num" data-sort="cpu_percent">CPU %</th>
+            <th class="sortable num" data-sort="mem_bytes">RAM</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="proc-body"></tbody>
+        </table>
+      </div>
+      <p class="muted small" data-i18n="procNote">Tombol Hentikan mengirim SIGTERM (minta berhenti baik-baik) dan hanya untuk proses milikmu sendiri.</p>
+    </section>
+
+    <section id="page-storage" class="page">
+      <div class="card">
+        <div class="card-title" data-i18n="partitions">Partisi</div>
+        <div id="storage-partitions"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <div class="card-title" data-i18n="safeCleaner">Pembersih aman</div>
+          <div>
+            <button type="button" id="clean-scan" class="btn" data-i18n="scan">Pindai</button>
+            <button type="button" id="clean-run" class="btn primary" disabled data-i18n="cleanSelected">Bersihkan terpilih</button>
+          </div>
+        </div>
+        <p class="muted small" data-i18n="cleanerNote">Hanya kategori cache/sampah milik pengguna dari daftar tetap. Tanpa sudo, folder kategori tidak dihapus, symlink tidak diikuti.</p>
+        <div id="clean-list"><p class="muted" data-i18n="notScanned">Belum dipindai.</p></div>
+        <div id="clean-result"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" data-i18n="diskAnalyzer">Analisis disk &amp; duplikat</div>
+        <div class="toolbar">
+          <input id="analyze-path" type="text" data-i18n-placeholder="analyzePlaceholder" placeholder="~/ (folder home)">
+          <button type="button" id="analyze-run" class="btn primary" data-i18n="analyze">Analisis</button>
+          <span id="analyze-status" class="muted"></span>
+        </div>
+        <p class="muted small" data-i18n="analyzerNote">Memindai di dalam home saja (maks. 60.000 file). Duplikat = ukuran sama ≥1 MiB dan hash SHA-256 sama. Hasil hanya ditampilkan, tidak dihapus otomatis.</p>
+        <div id="analyze-result"></div>
+      </div>
+    </section>
+
+    <section id="page-security" class="page">
+      <div class="card">
+        <div class="card-title-row">
+          <div class="card-title" data-i18n="securityAudit">Audit keamanan lokal</div>
+          <button type="button" id="security-run" class="btn" data-i18n="runAudit">Jalankan audit</button>
+        </div>
+        <div class="score-row big">
+          <div>
+            <div class="muted" data-i18n="securityScore">Skor keamanan</div>
+            <div class="muted small" data-i18n="scoreNote">Dihitung transparan dari cek yang diketahui saja; yang tidak terbaca tanpa sudo dikeluarkan dari hitungan.</div>
+          </div>
+          <div id="sec-score" class="score-badge large">–</div>
+        </div>
+        <div id="sec-checks"><p class="muted" data-i18n="notScanned">Belum dipindai.</p></div>
+      </div>
+      <div class="grid cards-2">
+        <div class="card">
+          <div class="card-title" data-i18n="listeningPorts">Port listening</div>
+          <div id="sec-ports"><p class="muted">—</p></div>
+        </div>
+        <div class="card">
+          <div class="card-title" data-i18n="autostart">Aplikasi startup &amp; unit gagal</div>
+          <div id="sec-extra"><p class="muted">—</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-tools" class="page">
+      <div class="grid cards-2">
+        <div class="card">
+          <div class="card-title" data-i18n="powerProfile">Profil daya</div>
+          <div id="tools-power"><p class="muted">—</p></div>
+        </div>
+        <div class="card">
+          <div class="card-title" data-i18n="quickActions">Aksi cepat</div>
+          <div class="btn-col">
+            <button type="button" class="btn" data-open-folder="home" data-i18n="openHome">Buka folder home</button>
+            <button type="button" class="btn" data-open-folder="downloads" data-i18n="openDownloads">Buka Downloads</button>
+            <button type="button" class="btn" id="flush-dns" data-i18n="flushDns">Bersihkan cache DNS</button>
+          </div>
+          <div id="tools-dns-note" class="muted small"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" data-i18n="exportReport">Ekspor laporan</div>
+          <p class="muted small" data-i18n="exportNote">Snapshot sistem + audit keamanan disimpan ke folder Downloads.</p>
+          <div class="btn-row">
+            <button type="button" class="btn" data-export="html">HTML</button>
+            <button type="button" class="btn" data-export="json">JSON</button>
+          </div>
+          <div id="export-result" class="muted small"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" data-i18n="trayAutostart">Tray &amp; autostart</div>
+          <label class="check">
+            <input type="checkbox" id="autostart-toggle">
+            <span data-i18n="runAtLogin">Jalankan saat login (mulai tersembunyi di tray)</span>
+          </label>
+          <p class="muted small" data-i18n="runAtLoginNote">Menulis ~/.config/autostart/mydevice-linux.desktop. Tombol tutup (X) menyembunyikan aplikasi ke tray; keluar lewat menu tray “Keluar”.</p>
+          <div id="autostart-path" class="muted small mono"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" data-i18n="failedUnits">Unit systemd gagal</div>
+          <div id="tools-failed"><p class="muted">—</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-help" class="page">
+      <div class="card help">
+        <h2 data-i18n="helpTitle">Bantuan &amp; Panduan</h2>
+        <div id="help-body"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="palette" class="overlay hidden" role="dialog" aria-modal="true">
+  <div class="palette-box">
+    <input id="palette-input" type="text" data-i18n-placeholder="palettePlaceholder" placeholder="Ketik perintah…" autocomplete="off">
+    <ul id="palette-list"></ul>
+    <div class="palette-foot muted small">↑↓ <span data-i18n="paletteNav">pilih</span> · Enter <span data-i18n="paletteRun">jalankan</span> · Esc <span data-i18n="paletteClose">tutup</span></div>
+  </div>
+</div>
+
+<div id="modal" class="overlay hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h3 id="modal-title"></h3>
+    <div id="modal-body"></div>
+    <div class="btn-row right">
+      <button type="button" id="modal-cancel" class="btn" data-i18n="cancel">Batal</button>
+      <button type="button" id="modal-ok" class="btn danger" data-i18n="confirm">Ya, lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="main.js"></script>
+</body>
+</html>
